@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>HyperRP — Загрузка</title>
+<style>
+    * { box-sizing: border-box; }
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+        color: #ffffff;
+        background: #10131a;
+    }
+    .bg {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(135deg, #0f1420 0%, #1a243b 100%);
+        background-image: url('bg.jpg'), linear-gradient(135deg, #0f1420 0%, #1a243b 100%);
+        background-size: cover;
+        background-position: center;
+        filter: brightness(0.45);
+        z-index: 1;
+    }
+    .overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: radial-gradient(circle at center, rgba(16,20,30,0.2) 0%, rgba(10,12,18,0.85) 100%);
+        z-index: 2;
+    }
+    .wrapper {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        height: 100%;
+        display: table;
+    }
+    .center-cell {
+        display: table-cell;
+        vertical-align: middle;
+        text-align: center;
+        padding: 40px;
+    }
+    .logo {
+        font-size: 64px;
+        font-weight: 800;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin: 0;
+        text-shadow: 0 4px 25px rgba(0, 0, 0, 0.7);
+    }
+    .logo span {
+        color: #4b8bff;
+    }
+    .subtitle {
+        font-size: 18px;
+        color: #cfd8ea;
+        margin-top: 8px;
+        margin-bottom: 35px;
+    }
+    .cards {
+        max-width: 780px;
+        margin: 0 auto 40px auto;
+        text-align: left;
+        background: rgba(20, 23, 31, 0.82);
+        border: 1px solid rgba(75, 139, 255, 0.35);
+        border-radius: 10px;
+        padding: 20px 26px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .cards h3 {
+        margin: 0 0 12px 0;
+        font-size: 16px;
+        color: #5b9bff;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .tips-grid {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        color: #dce2ee;
+    }
+    .tips-grid td {
+        padding: 6px 10px 6px 0;
+        vertical-align: top;
+    }
+    .key {
+        display: inline-block;
+        background: #2355a5;
+        color: #fff;
+        font-weight: bold;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        margin-right: 6px;
+    }
+    .loading-box {
+        max-width: 780px;
+        margin: 0 auto;
+        text-align: left;
+    }
+    .status-row {
+        font-size: 14px;
+        color: #d0d7e6;
+        margin-bottom: 8px;
+        overflow: hidden;
+    }
+    #status-text { float: left; }
+    #percent-text { float: right; font-weight: bold; color: #5b9bff; }
+    .progress-track {
+        width: 100%;
+        height: 14px;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 7px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.15);
+    }
+    .progress-bar {
+        width: 10%;
+        height: 100%;
+        background: linear-gradient(90deg, #2355a5, #5b9bff);
+        transition: width 0.25s ease;
+    }
+    .file-text {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #8f9bb0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="overlay"></div>
+
+    <div class="wrapper">
+        <div class="center-cell">
+            <h1 class="logo">Hyper<span>RP</span></h1>
+            <div class="subtitle" id="server-info">Русский DarkRP сервер | Карта: rp_downtown_tits_v2</div>
+
+            <div class="cards">
+                <h3>Памятка игрока</h3>
+                <table class="tips-grid">
+                    <tr>
+                        <td><span class="key">F4</span> Выбрать профессию и магазин</td>
+                        <td><span class="key">F2</span> Купить или продать дверь</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">!motd</span> Открыть правила сервера</td>
+                        <td><span class="key">@ текст</span> Написать жалобу админам</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Alt + E</span> Сесть на стул / лавочку</td>
+                        <td><span class="key">/drop</span> Выбросить деньги на землю</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="loading-box">
+                <div class="status-row">
+                    <span id="status-text">Подключение к серверу...</span>
+                    <span id="percent-text">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="file-text" id="file-text">Подготовка файлов клиента...</div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    var filesTotal = 0;
+    var filesNeeded = 0;
+
+    function updateProgress() {
+        var percent = 15;
+        if (filesTotal > 0) {
+            var done = filesTotal - filesNeeded;
+            if (done < 0) done = 0;
+            percent = Math.round((done / filesTotal) * 100);
+            if (percent > 100) percent = 100;
+        }
+        document.getElementById('progress-bar').style.width = percent + '%';
+        document.getElementById('percent-text').innerHTML = percent + '%';
+    }
+
+    function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
+        document.getElementById('server-info').innerHTML =
+            'Карта: <b>' + mapname + '</b> &nbsp;|&nbsp; Слоты: <b>' + maxplayers + '</b> &nbsp;|&nbsp; Режим: <b>' + gamemode + '</b>';
+    }
+
+    function SetFilesTotal(total) {
+        filesTotal = total;
+        updateProgress();
+    }
+
+    function SetFilesNeeded(needed) {
+        filesNeeded = needed;
+        updateProgress();
+    }
+
+    function SetStatusChanged(status) {
+        document.getElementById('status-text').innerHTML = status;
+        if (status.indexOf('Sending client info') !== -1 || status.indexOf('Starting Lua') !== -1) {
+            document.getElementById('progress-bar').style.width = '95%';
+            document.getElementById('percent-text').innerHTML = '95%';
+        }
+    }
+
+    function DownloadingFile(fileName) {
+        document.getElementById('file-text').innerHTML = 'Загрузка: ' + fileName;
+    }
+</script>
+</body>
+</html>
